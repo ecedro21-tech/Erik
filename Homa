@@ -1,0 +1,64 @@
+import { useState, useEffect } from "react";
+
+export default function App() { const [tarea, setTarea] = useState(""); const [tareas, setTareas] = useState([]);
+
+// cargar del localStorage useEffect(() => { const guardadas = localStorage.getItem("tareas"); if (guardadas) setTareas(JSON.parse(guardadas)); }, []);
+
+// guardar en localStorage useEffect(() => { localStorage.setItem("tareas", JSON.stringify(tareas)); }, [tareas]);
+
+const agregarTarea = () => { if (!tarea.trim()) return; setTareas([...tareas, { texto: tarea, estado: "pendiente" }]); setTarea(""); };
+
+const marcar = (index, estado) => { const nuevas = [...tareas]; nuevas[index].estado = estado; setTareas(nuevas); };
+
+return ( <div className="min-h-screen bg-gradient-to-b from-purple-100 to-blue-100 p-6 flex flex-col items-center"> <h1 className="text-3xl font-bold mb-6">Mi app de recompensas y castigos</h1>
+
+<div className="flex gap-2 mb-6 w-full max-w-md">
+    <input
+      type="text"
+      value={tarea}
+      onChange={(e) => setTarea(e.target.value)}
+      placeholder="Escribe tu acción o tarea"
+      className="flex-1 p-2 rounded-xl border shadow"
+    />
+    <button
+      onClick={agregarTarea}
+      className="bg-blue-500 text-white px-4 py-2 rounded-xl shadow"
+    >
+      ➕
+    </button>
+  </div>
+
+  <ul className="w-full max-w-md space-y-3">
+    {tareas.map((t, i) => (
+      <li
+        key={i}
+        className={`p-3 rounded-xl shadow flex justify-between items-center ${
+          t.estado === "recompensa"
+            ? "bg-green-200"
+            : t.estado === "castigo"
+            ? "bg-red-200"
+            : "bg-white"
+        }`}
+      >
+        <span>{t.texto}</span>
+        <div className="flex gap-2">
+          <button
+            onClick={() => marcar(i, "recompensa")}
+            className="bg-green-500 text-white px-3 py-1 rounded-xl"
+          >
+            ✅
+          </button>
+          <button
+            onClick={() => marcar(i, "castigo")}
+            className="bg-red-500 text-white px-3 py-1 rounded-xl"
+          >
+            ❌
+          </button>
+        </div>
+      </li>
+    ))}
+  </ul>
+</div>
+
+); }
+
